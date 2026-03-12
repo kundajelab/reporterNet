@@ -1,0 +1,18 @@
+name: reporterNet_processing
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.10
+  - ucsc-bedgraphtobigwig
+  - wiggletools
+  - macs3
+  - tqdm
+  - matplotlib
+  - pyBigWig
+  - pip
+  - pyfaidx
+  - tqdm
+  - pip:
+      - -e ..  

@@ -1,0 +1,10 @@
+name: reporterNet_new
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8
+  - libstdcxx-ng >=12
+  - pip
+  - pip:
+      - -e ..[train]
