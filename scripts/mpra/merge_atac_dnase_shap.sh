@@ -1,8 +1,8 @@
 #!/bin/bash
-#SBATCH --time=48:00:00
+#SBATCH --time=128:00:00
 #SBATCH --ntasks=1
 #SBATCH --mem=256GB
-#SBATCH --partition=akundaje,normal
+#SBATCH --partition=akundaje
 
 PROJECT_ROOT=$(python -c "from reporterNet.utils.paths import PROJECT_ROOT; print(PROJECT_ROOT)")
 DATA_DIR=$(python -c "from reporterNet.utils.paths import DATA_DIR; print(DATA_DIR)")
