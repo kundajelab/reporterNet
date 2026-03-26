@@ -47,15 +47,20 @@ def load_sequences_from_mpra_df(df, seq_column, input_seq_len, upstream=None, do
         if downstream is not None:
             seq = seq + downstream
         try:
-            assert len(seq) == input_seq_len
+            assert len(seq) <= input_seq_len
         except AssertionError:
-            print("Error: sequence length mismatch")
+            print("Error: sequence length greater than model input length")
             print(row)
             continue
+
+        if len(seq) < input_seq_len:
+            padding_len = input_seq_len - len(seq)
+            seq = seq + "N" * padding_len
         seq = seq.upper()
         sequences += [seq]
         
     sequences = dna_to_one_hot(sequences)
+    print(sequences.shape)
     return sequences
 
 def load_dataset(mpra_data,fold,split_column="chromo"):
