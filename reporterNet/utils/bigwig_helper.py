@@ -11,7 +11,7 @@ def read_chrom_sizes(fname):
  
     return gs
 
-def write_bigwig(data, regions, gs, bw_out, debug_chr=None, use_tqdm=False, outstats_file=None):
+def write_bigwig(data, regions, gs, bw_out, debug_chr=None, use_tqdm=True, outstats_file=None):
     # regions may overlap but as we go in sorted order, at a given position,
     # we will pick the value from the interval whose summit is closest to 
     # current position
