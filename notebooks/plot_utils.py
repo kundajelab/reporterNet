@@ -5,6 +5,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.interpolate import interpn
 from scipy.stats import pearsonr, spearmanr
 from matplotlib import ticker
+from matplotlib.colors import Normalize
 
 plt.rcParams['pdf.fonttype'] = 42
 plt.rcParams['font.family'] = 'sans-serif'
@@ -31,6 +32,9 @@ def density_scatter(
     point_alpha=1.0, 
     figsize=(1.67, 1.67), 
     equal_axis=True,
+    xlim=None,
+    ylim=None,
+    normalization='power'
 ):
 
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
@@ -65,36 +69,53 @@ def density_scatter(
     r, _ = pearsonr(x, y)
     rho, _ = spearmanr(x, y)
 
-    norm = PowerNorm(gamma=0.5, vmin=0, vmax=1)
+    if normalization == 'linear':
+        norm = Normalize(vmin=0, vmax=1)
+    elif normalization == 'power':
+        norm = PowerNorm(gamma=0.5, vmin=0, vmax=1)
+    else:
+        raise ValueError("Invalid normalization type. Choose 'linear' or 'power'.")
     sc = ax.scatter(
         x, y, c=z_norm, norm=norm, s=point_size, 
         alpha=point_alpha, cmap='viridis', linewidths=0, rasterized=True
     )
+    if xlim is not None:
+        assert ylim is not None, "Both xlim and ylim must be provided together."
+        ax.set_xlim(xlim)
+        ax.set_ylim(ylim)
+        x_tick_vals = [xlim[0], xlim[1]]
+        y_tick_vals = [ylim[0], ylim[1]]
 
-    if equal_axis:
-        global_min = min(x.min(), y.min())
-        global_max = max(x.max(), y.max())
-        margin = (global_max - global_min) * 0.05
-        lims = [global_min - margin, global_max + margin]
-        
-        ax.set_xlim(lims)
-        ax.set_ylim(lims)
-        ax.set_aspect('equal', adjustable='box')
-        ax.plot(lims, lims, color='gray', linestyle='--', linewidth=0.5, alpha=0.5, zorder=0)
-
-        # -> ONLY MIN, 0, AND MAX TICKS <-
-        # Round the limits to 1 decimal place so they look clean (e.g., -7.2 instead of -7.214)
-        min_tick = np.round(lims[0], 1)
-        max_tick = np.round(lims[1], 1)
-        
-        tick_vals = [min_tick, 0, max_tick]
-        
-        ax.set_xticks(tick_vals)
-        ax.set_yticks(tick_vals)
-        
-        formatter = ticker.FormatStrFormatter('%g')
+        ax.set_xticks(x_tick_vals)
+        ax.set_yticks(y_tick_vals)
+        formatter = ticker.FormatStrFormatter('%.2f') 
         ax.xaxis.set_major_formatter(formatter)
         ax.yaxis.set_major_formatter(formatter)
+
+    else:
+        if equal_axis:
+            global_min = min(x.min(), y.min())
+            global_max = max(x.max(), y.max())
+            margin = (global_max - global_min) * 0.05
+            lims = [global_min - margin, global_max + margin]
+            
+            ax.set_xlim(lims)
+            ax.set_ylim(lims)
+            ax.set_aspect('equal', adjustable='box')
+            ax.plot(lims, lims, color='gray', linestyle='--', linewidth=0.5, alpha=0.5, zorder=0)
+
+            # -> ONLY MIN, 0, AND MAX TICKS <-
+            min_tick = np.round(lims[0], 1)
+            max_tick = np.round(lims[1], 1)
+            
+            tick_vals = [min_tick, 0, max_tick]
+            
+            ax.set_xticks(tick_vals)
+            ax.set_yticks(tick_vals)
+            
+            formatter = ticker.FormatStrFormatter('%.2f') 
+            ax.xaxis.set_major_formatter(formatter)
+            ax.yaxis.set_major_formatter(formatter)
 
     ax.set_xlabel(xlabel, labelpad=2) 
     ax.set_ylabel(ylabel, labelpad=2)
@@ -106,7 +127,7 @@ def density_scatter(
 
     stats_str = f"$n$ = {len(x):,}\n$r$ = {r:.2f}\n$\\rho$ = {rho:.2f}"
     ax.text(0.05, 0.95, stats_str, transform=ax.transAxes, 
-            fontsize=5, va='top', ha='left', linespacing=1.2)
+            fontsize=6, va='top', ha='left', linespacing=1.5)
 
     if own_fig:
         fig.tight_layout(pad=0.2)
