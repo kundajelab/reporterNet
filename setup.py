@@ -22,7 +22,8 @@ setup(
             "deepdish==0.3.7",
             "kundajelab-shap==1",
             "hdf5plugin==5.1.0",
-            "modisco-lite==2.3.2"
+            "modisco-lite==2.3.2",
+            "deeplift==0.6.13.0"
         ],
     },
     entry_points={
