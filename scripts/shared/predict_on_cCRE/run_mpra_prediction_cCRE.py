@@ -17,7 +17,7 @@ from reporterNet.utils.one_hot import dna_to_one_hot
 fold_number = int(sys.argv[1])
 genome=str(REF_DIR) + "/hg38/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta"
 genome=pyfaidx.Fasta(genome)
-mpra_coordinates = pd.read_csv(str(OUTPUT_DIR)+'/shared/cCRE_predictions/mpra_cCRE_windows.bed',sep='\t',header=None)
+mpra_coordinates = pd.read_csv(str(OUTPUT_DIR)+'/shared/cCRE_predictions/mpra_silencer_windows.bed',sep='\t',header=None)
 print(mpra_coordinates.head())
 
 UPSTREAM = 'ACGAAAATGTTGGATGCTCATACTCGTCCTTTTTCAATATTATTGAAGCATTTATCAGGGTTACTAGTACGTCTCTCAAGGATAAGTAAGTAATATTAAGGTACGGGAGGTATTGGACAGGCCGCAATAAAATATCTTTATTTTCATTACATCTGTGTGTTGGTTTTTTGTGTGAATCGATAGTACTAACATACGCTCTCCATCAAAACAAAACGAAACAAAACAAACTAGCAAAATAGGCTGTCCCCAGTGCAAGTGCAGGTGCCAGAACATTTCTCTGGCCTAACTGGCCGCTTGACG'
@@ -45,5 +45,6 @@ mpra_model_name = 'mpra_fold%s_model'%fold_number
 mpra_model_path = os.path.join(mpra_save_dir, mpra_model_name + '.h5')
 mpra_model = load_model(mpra_model_path,compile=False)
 mpra_prediction = mpra_model.predict(mpra_seqs,verbose=1,batch_size=256)
-np.save(str(OUTPUT_DIR) + '/shared/cCRE_predictions/mpra_prediction/fold%s.npy'%fold_number,mpra_prediction)
+# np.save(str(OUTPUT_DIR) + '/shared/cCRE_predictions/mpra_prediction/fold%s.npy'%fold_number,mpra_prediction)
+np.save(str(OUTPUT_DIR) + '/shared/cCRE_predictions/mpra_prediction/fold%s_silencer.npy'%fold_number,mpra_prediction)
 

@@ -19,7 +19,8 @@ fold_number = int(sys.argv[1])
 split_number = int(sys.argv[2])
 model_type = sys.argv[3]
 
-cCRE_coords = f"{OUTPUT_DIR}/shared/cCRE_predictions/cCRE_windows_split_{split_number}.bed"
+# cCRE_coords = f"{OUTPUT_DIR}/shared/cCRE_predictions/cCRE_windows_split_{split_number}.bed"
+cCRE_coords = f"{DATA_DIR}/STARR-Silencers.Robust.bed"
 cCRE_coords = pd.read_csv(cCRE_coords, sep="\t", header=None)
 print(cCRE_coords.head())
 genome = str(REF_DIR) + "/hg38/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta"
@@ -115,7 +116,9 @@ for i in tqdm(range(0, len(cCRE_coords), batch_size)):
 starr_prediction = np.array(starr_prediction)
 print(starr_prediction.shape)
 if model_type == 'wgs_starr':
-    np.save('%s/shared/cCRE_predictions/wgs_starr_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),starr_prediction)
+    # np.save('%s/shared/cCRE_predictions/wgs_starr_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),starr_prediction)
+    np.save('%s/shared/cCRE_predictions/wgs_starr_prediction/fold%s_silencers.npy'%(OUTPUT_DIR,fold_number),starr_prediction)
 else:
     assert model_type == 'atac_starr'
-    np.save('%s/shared/cCRE_predictions/atac_starr_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),starr_prediction)
+    np.save('%s/shared/cCRE_predictions/atac_starr_prediction/fold%s_silencers.npy'%(OUTPUT_DIR,fold_number),starr_prediction)
+    # np.save('%s/shared/cCRE_predictions/atac_starr_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),starr_prediction)

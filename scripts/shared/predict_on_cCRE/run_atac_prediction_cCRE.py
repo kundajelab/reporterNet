@@ -20,9 +20,11 @@ fold_number = int(sys.argv[1])
 split_number = int(sys.argv[2])
 model_type = sys.argv[3]
 
-cCRE_coords = f"{OUTPUT_DIR}/shared/cCRE_predictions/cCRE_windows_split_{split_number}.bed"
+# cCRE_coords = f"{OUTPUT_DIR}/shared/cCRE_predictions/cCRE_windows_split_{split_number}.bed"
+cCRE_coords = f"{DATA_DIR}/STARR-Silencers.Robust.bed"
 cCRE_coords = pd.read_csv(cCRE_coords, sep="\t", header=None)
 print(cCRE_coords.head())
+print(len(cCRE_coords))
 genome = str(REF_DIR) + "/hg38/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta"
 genome=pyfaidx.Fasta(genome)
 
@@ -111,7 +113,11 @@ for i in tqdm(range(0, len(cCRE_coords), batch_size)):
     atac_prediction.extend(prediction)
 
 atac_prediction = np.array(atac_prediction)
+# if model_type == "atac":
+#     np.save('%s/shared/cCRE_predictions/atac_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),atac_prediction)
+# if model_type == "dnase":
+#     np.save('%s/shared/cCRE_predictions/dnase_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),atac_prediction)
 if model_type == "atac":
-    np.save('%s/shared/cCRE_predictions/atac_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),atac_prediction)
+    np.save('%s/shared/cCRE_predictions/atac_prediction/fold%s_silencer.npy'%(OUTPUT_DIR,fold_number),atac_prediction)
 if model_type == "dnase":
-    np.save('%s/shared/cCRE_predictions/dnase_prediction/fold%s_split%s.npy'%(OUTPUT_DIR,fold_number,split_number),atac_prediction)
+    np.save('%s/shared/cCRE_predictions/dnase_prediction/fold%s_silencer.npy'%(OUTPUT_DIR,fold_number),atac_prediction)
