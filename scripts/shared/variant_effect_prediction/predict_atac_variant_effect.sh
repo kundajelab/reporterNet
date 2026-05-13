@@ -5,6 +5,7 @@
 #SBATCH -G 1
 #SBATCH --mem=512GB
 #SBATCH --partition=akundaje,owners,gpu
+#SBATCH --constraint="GPU_GEN:VLT|GPU_GEN:AMP|GPU_GEN:LOV"
 module load cuda/11.2.0 
 module load cudnn/8.1.1.33
 module load pango
@@ -25,5 +26,5 @@ python ../../../../variant_scoring/variant-scorer/src/variant_scoring.py -l $lis
         -m $model \
         --schema chrombpnet \
         -o $out_prefix \
-        --total_shuf 10000000
+        --total_shuf 1000000
 
