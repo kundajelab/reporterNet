@@ -40,5 +40,3 @@ echo "Done with collapsing individual modisco hits, now collapsing motif compend
 
 finemo collapse-hits -i $output_dir/clustered_mc/hits_unique.tsv \
                         -o  $output_dir/clustered_mc/hits_unique_collapsed.tsv
-
-echo "Done with collapsing motif compendium hits, now annotating peaks with hits"

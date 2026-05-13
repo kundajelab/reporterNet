@@ -33,10 +33,6 @@ finemo call-hits --batch-size 512 -r $shap_npz -m $mc_modisco -l ${lambda} -o $o
 
 echo "Done with motif compendium, now collapsing hits"
 
-# finemo report -r $shap_npz -H $output_dir/individual_modisco/ -m $individual_modisco_file -o $output_dir/individual_modisco/ -W 500 
-
-# finemo report -r $shap_npz -H $output_dir/clustered_mc/ -m $mc_modisco -o $output_dir/clustered_mc/ -W 500 
-
 finemo collapse-hits -i $output_dir/individual_modisco/hits_unique.tsv \
                         -o  $output_dir/individual_modisco/hits_unique_collapsed.tsv
 
@@ -44,5 +40,3 @@ echo "Done with collapsing individual modisco hits, now collapsing motif compend
 
 finemo collapse-hits -i $output_dir/clustered_mc/hits_unique.tsv \
                         -o  $output_dir/clustered_mc/hits_unique_collapsed.tsv
-
-echo "Done with collapsing motif compendium hits, now annotating peaks with hits"
