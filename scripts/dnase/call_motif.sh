@@ -24,8 +24,8 @@ echo $output_dir
 mkdir -p $output_dir/individual_modisco/
 finemo extract-regions-chrombpnet-h5 -c $shap_file -o $shap_npz -p $peak_file -w 500
 
-finemo call-hits --batch-size 1000 -r $shap_npz -m $individual_modisco_file -l ${lambda} -o $output_dir/individual_modisco/
-echo "Done with individual modisco, now calling motif compendium"
+#finemo call-hits --batch-size 1000 -r $shap_npz -m $individual_modisco_file -l ${lambda} -o $output_dir/individual_modisco/
+#echo "Done with individual modisco, now calling motif compendium"
 
 mkdir -p $output_dir/clustered_mc/
 
@@ -33,8 +33,8 @@ finemo call-hits --batch-size 512 -r $shap_npz -m $mc_modisco -l ${lambda} -o $o
 
 echo "Done with motif compendium, now collapsing hits"
 
-finemo collapse-hits -i $output_dir/individual_modisco/hits_unique.tsv \
-                        -o  $output_dir/individual_modisco/hits_unique_collapsed.tsv
+#finemo collapse-hits -i $output_dir/individual_modisco/hits_unique.tsv \
+#                        -o  $output_dir/individual_modisco/hits_unique_collapsed.tsv
 
 echo "Done with collapsing individual modisco hits, now collapsing motif compendium hits"
 

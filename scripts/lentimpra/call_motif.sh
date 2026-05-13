@@ -24,8 +24,8 @@ echo $output_dir
 mkdir -p $output_dir/individual_modisco/
 finemo extract-regions-chrombpnet-h5 -c $shap_file -o $shap_npz -p $peak_file -w 500
 
-finemo call-hits --batch-size 1000 -r $shap_npz -m $individual_modisco_file -l ${lambda} -o $output_dir/individual_modisco/
-echo "Done with individual modisco, now calling motif compendium"
+#finemo call-hits --batch-size 1000 -r $shap_npz -m $individual_modisco_file -l ${lambda} -o $output_dir/individual_modisco/
+#echo "Done with individual modisco, now calling motif compendium"
 
 mkdir -p $output_dir/clustered_mc/
 
