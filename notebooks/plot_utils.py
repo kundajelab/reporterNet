@@ -12,9 +12,9 @@ plt.rcParams['font.family'] = 'sans-serif'
 plt.rcParams['font.sans-serif'] = ['Arial']
 plt.rcParams['font.size'] = 76
 plt.rcParams['axes.linewidth'] = 0.5
-plt.rcParams['axes.labelsize'] = 6
-plt.rcParams['xtick.labelsize'] = 5
-plt.rcParams['ytick.labelsize'] = 5
+plt.rcParams['axes.labelsize'] = 8
+plt.rcParams['xtick.labelsize'] = 8
+plt.rcParams['ytick.labelsize'] = 8
 plt.rcParams['xtick.major.width'] = 0.5
 plt.rcParams['ytick.major.width'] = 0.5
 plt.rcParams['xtick.major.size'] = 2.0
@@ -108,12 +108,12 @@ def density_scatter(
             min_tick = np.round(lims[0], 1)
             max_tick = np.round(lims[1], 1)
             
-            tick_vals = [min_tick, 0, max_tick]
+            tick_vals = [min_tick, max_tick]
             
             ax.set_xticks(tick_vals)
             ax.set_yticks(tick_vals)
             
-            formatter = ticker.FormatStrFormatter('%.2f') 
+            formatter = ticker.FormatStrFormatter('%.1f') 
             ax.xaxis.set_major_formatter(formatter)
             ax.yaxis.set_major_formatter(formatter)
 
@@ -121,13 +121,14 @@ def density_scatter(
     ax.set_ylabel(ylabel, labelpad=2)
     ax.tick_params(which='major', direction='in', top=True, right=True, pad=2)
 
-    cbar = fig.colorbar(sc, ax=ax, fraction=0.04, pad=0.03, shrink=0.6)
-    cbar.ax.tick_params(labelsize=4.5, length=1.5, width=0.5, direction='in', pad=1)
+    cbar = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.03, shrink=0.6)
+    cbar.ax.tick_params(labelsize=6, length=1.5, width=0.5, direction='in', pad=1)
     cbar.outline.set_linewidth(0.5)
 
-    stats_str = f"$n$ = {len(x):,}\n$r$ = {r:.2f}\n$\\rho$ = {rho:.2f}"
+    stats_str = f"$r$ = {r:.2f}\n$\\rho$ = {rho:.2f}"
+    # stats_str = f"$n$ = {len(x):,}\n$r$ = {r:.2f}\n$\\rho$ = {rho:.2f}"
     ax.text(0.05, 0.95, stats_str, transform=ax.transAxes, 
-            fontsize=6, va='top', ha='left', linespacing=1.5)
+            fontsize=8, va='top', ha='left', linespacing=0.8)
 
     if own_fig:
         fig.tight_layout(pad=0.2)
