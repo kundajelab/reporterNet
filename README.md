@@ -17,3 +17,5 @@ In this project, we trained a convolutional neural network to predict regulatory
 # ReporterNet interpretation
 
 
+# How to Cite
+If you are using ReporterNet in your work, please cite as follows:
