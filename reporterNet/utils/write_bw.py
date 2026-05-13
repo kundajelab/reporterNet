@@ -6,7 +6,7 @@ from tqdm import tqdm
 from reporterNet.utils.bigwig_helper import read_chrom_sizes, write_bigwig
 import argparse
 
-def process_scores_to_bw(peak_file, h5_file, chrom_sizes_path, output_bw, window_len=2114):
+def process_scores_to_bw(peak_file, h5_file, chrom_sizes_path, output_bw, window_len=2114,file_format='Peak'):
     """
     Generalized script to map scores from an HDF5 file onto genomic coordinates
     using the reporterNet bigwig_helper utility.
@@ -20,15 +20,23 @@ def process_scores_to_bw(peak_file, h5_file, chrom_sizes_path, output_bw, window
     peak_df = pd.read_csv(peak_file, sep="\t", header=None)
     peak_df.columns = ['chrom', 'start', 'end'] + list(peak_df.columns[3:])
     
-    summit_col = peak_df.columns[-1] 
-    peak_df['summit_abs'] = peak_df['start'] + peak_df[summit_col]
-    peak_df['new_start'] = peak_df['summit_abs'] - window_len // 2
-    peak_df['new_end'] = peak_df['summit_abs'] + window_len // 2
+    # Calculate window coordinates based on file format
+    if file_format.lower() == 'peak':
+        # narrowPeak assumes the last column contains the summit offset relative to 'start'
+        summit_col = peak_df.columns[-1] 
+        peak_df['summit_abs'] = peak_df['start'] + peak_df[summit_col]
+        peak_df['new_start'] = peak_df['summit_abs'] - window_len // 2
+        peak_df['new_end'] = peak_df['summit_abs'] + window_len // 2
+    elif file_format.lower() == 'bed':
+        # Standard BED uses the exact start and end coordinates provided
+        peak_df['new_start'] = peak_df['start']
+        peak_df['new_end'] = peak_df['end']
+    else:
+        raise ValueError(f"Unsupported format: {file_format}")
+
     peak_df['orig_index'] = peak_df.index
-    
     final_region_df = []
     final_shap_scores = []
-
     with h5py.File(h5_file, 'r') as f:
         dset = f['projected_shap']['seq']
         
@@ -85,6 +93,22 @@ def process_scores_to_bw(peak_file, h5_file, chrom_sizes_path, output_bw, window
 
     final_shap_scores = np.array(final_shap_scores)
     print(f"Writing BigWig to {output_bw}...")
+
+    # Zip together so scores and regions stay perfectly aligned
+    combined = list(zip(final_region_df, final_shap_scores))
+    combined.sort(key=lambda x: (x[0][0], x[0][1], x[0][2]))
+    
+    final_region_df = []
+    final_shap_scores = []
+    seen = set()
+    
+    # Filter out exact duplicate regions while rebuilding the lists
+    for region, score in combined:
+        region_tuple = tuple(region[:3]) 
+        if region_tuple not in seen:
+            seen.add(region_tuple)
+            final_region_df.append(region)
+            final_shap_scores.append(score)
     
     write_bigwig(final_shap_scores, final_region_df, gs, output_bw)
     print("Done.")
@@ -97,6 +121,7 @@ if __name__ == "__main__":
     parser.add_argument("-g", "--genome", required=True, help="Path to chromosome sizes TSV")
     parser.add_argument("-o", "--output", required=True, help="Path for the output BigWig file")
     parser.add_argument("-w", "--window", type=int, default=2114, help="Window length used by the model (default: 2114)")
+    parser.add_argument("--format", choices=['Peak', 'BED'], default='Peak', help="Format of the input file (default: Peak)")
 
     args = parser.parse_args()
 
@@ -105,5 +130,6 @@ if __name__ == "__main__":
         h5_file=args.scores,
         chrom_sizes_path=args.genome,
         output_bw=args.output,
-        window_len=args.window
+        window_len=args.window,
+        file_format=args.format
     )

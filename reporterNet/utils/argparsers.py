@@ -121,8 +121,15 @@ def variant_scoring_argparser():
     parser.add_argument('--chroms', '-cs', nargs='+',
                     help='''list of chroms on which the variant score will be computed. 
                             If not specified all chroms in input bed file will be computed''')
+    
+    parser.add_argument("--num_shuffles", type=int, default=20, 
+                        help="the number of dinucleotide shuffles to perform to generate interpretation scores")
+    
+    parser.add_argument("--seed", type=int, default=1234,
+                        help="seed used to perform shuffles")
 
     return parser
+
 
 def train_argparser():
     parser = argparse.ArgumentParser()

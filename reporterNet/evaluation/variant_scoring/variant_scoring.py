@@ -12,6 +12,8 @@ def variant_score():
     ### load ytable and model 
     variants_table = load_variant_table(args.list,args.schema)
     variants_table = variants_table.fillna('-')
+    # print("debug mode: only using first 1000 variants")
+    # variants_table = variants_table.head(1000)
 
     chrom_sizes = pd.read_csv(args.chrom_sizes, header=None, sep='\t', names=['chrom', 'size'])
     chrom_sizes_dict = chrom_sizes.set_index('chrom')['size'].to_dict()
@@ -32,9 +34,11 @@ def variant_score():
         
     ### generate shuffled table for computing pval
     shuf_variants_table = create_shuffle_table(variants_table,args.random_seed, args.total_shuf, args.num_shuf)
+    # print("debug mode: only using first 1000 variants")
+    # shuf_variants_table = shuf_variants_table.head(1000)
     print("Shuffled variants table shape:", shuf_variants_table.shape)
     
-    variant_ids, allele1_pred_counts, allele2_pred_counts = fetch_variant_predictions(model,\
+    variant_ids, allele1_pred_activity, allele2_pred_activity = fetch_variant_predictions(model,\
                                                                                     variants_table,\
                                                                                     args.input_len,\
                                                                                     args.genome,\
@@ -43,7 +47,7 @@ def variant_score():
                                                                                     upstream=args.upstream,\
                                                                                     downstream=args.downstream)
 
-    shuf_variant_ids, shuf_allele1_pred_counts, shuf_allele2_pred_counts = fetch_variant_predictions(model,\
+    shuf_variant_ids, shuf_allele1_pred_activity, shuf_allele2_pred_activity = fetch_variant_predictions(model,\
                                                                                                     shuf_variants_table,\
                                                                                                     args.input_len,\
                                                                                                     args.genome,\
@@ -52,13 +56,13 @@ def variant_score():
                                                                                                     upstream=args.upstream,\
                                                                                                     downstream=args.downstream)
 
-    logfc = np.squeeze(np.log2(allele2_pred_counts / allele1_pred_counts))
-    variants_table["allele1_pred_counts"] = allele1_pred_counts
-    variants_table["allele2_pred_counts"] = allele2_pred_counts
+    logfc = np.squeeze(allele2_pred_activity - allele1_pred_activity)
+    variants_table["allele1_pred_activity"] = allele1_pred_activity
+    variants_table["allele2_pred_activity"] = allele2_pred_activity
     variants_table["logfc"] = logfc
     variants_table["abs_logfc"] = np.abs(logfc)
 
-    shuf_logfc = np.squeeze(np.log2(shuf_allele2_pred_counts / shuf_allele1_pred_counts))
+    shuf_logfc = np.squeeze(shuf_allele2_pred_activity - shuf_allele1_pred_activity)
     shuf_abs_logfc = np.abs(shuf_logfc)
 
     variants_table["logfc.pval"] = get_pvals(variants_table["logfc"].tolist(), shuf_logfc, tail="both")

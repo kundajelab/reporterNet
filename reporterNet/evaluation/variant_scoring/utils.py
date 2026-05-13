@@ -2,7 +2,23 @@ import pandas as pd
 from tqdm import tqdm
 from reporterNet.evaluation.variant_scoring.variant_generator import *
 import numpy as np
+from reporterNet.evaluation.shap_utils import * 
+import shap
 
+def generate_shap_dict(seqs, scores):
+    assert(seqs.shape==scores.shape)
+    assert(seqs.shape[2]==4)
+
+    # construct a dictionary for the raw shap scores and the
+    # the projected shap scores
+    # MODISCO workflow expects one hot sequences with shape (None,4,inputlen)
+    d = {
+            'raw': {'seq': np.transpose(seqs, (0, 2, 1)).astype(np.int8)},
+            'shap': {'seq': np.transpose(scores, (0, 2, 1)).astype(np.float16)},
+            'projected_shap': {'seq': np.transpose(seqs*scores, (0, 2, 1)).astype(np.float16)}
+        }
+
+    return d
 
 def get_pvals(obs, bg, tail):
     sorted_bg = np.sort(bg)
@@ -69,11 +85,11 @@ def load_variant_table(table_path, schema):
 
 def fetch_variant_predictions(model, variants_table, input_len, genome_fasta, batch_size, shuf=False, forward_only=False,upstream=None,downstream=None):
     variant_ids = []
-    allele1_pred_counts = []
-    allele2_pred_counts = []
+    allele1_pred_activity = []
+    allele2_pred_activity = []
     if not forward_only:
-        revcomp_allele1_pred_counts = []
-        revcomp_allele2_pred_counts = []
+        revcomp_allele1_pred_activity = []
+        revcomp_allele2_pred_activity = []
 
     # variant sequence generator
     var_gen = VariantGenerator(variants_table=variants_table,
@@ -99,30 +115,29 @@ def fetch_variant_predictions(model, variants_table, input_len, genome_fasta, ba
 
         allele1_batch_preds=np.squeeze(allele1_batch_preds)
         allele2_batch_preds=np.squeeze(allele2_batch_preds)
-        allele1_pred_counts.extend(np.exp(allele1_batch_preds))
-        allele2_pred_counts.extend(np.exp(allele2_batch_preds))
-
+        allele1_pred_activity.extend(allele1_batch_preds)
+        allele2_pred_activity.extend(allele2_batch_preds)
         if not forward_only:
             revcomp_allele1_batch_preds=np.squeeze(revcomp_allele1_batch_preds)
             revcomp_allele2_batch_preds=np.squeeze(revcomp_allele2_batch_preds)
-            revcomp_allele1_pred_counts.extend(np.exp(revcomp_allele1_batch_preds))
-            revcomp_allele2_pred_counts.extend(np.exp(revcomp_allele2_batch_preds))
+            revcomp_allele1_pred_activity.extend(revcomp_allele1_batch_preds)
+            revcomp_allele2_pred_activity.extend(revcomp_allele2_batch_preds)
 
         variant_ids.extend(batch_variant_ids)
 
     variant_ids = np.array(variant_ids)
-    allele1_pred_counts = np.array(allele1_pred_counts)
-    allele2_pred_counts = np.array(allele2_pred_counts)
+    allele1_pred_activity = np.array(allele1_pred_activity)
+    allele2_pred_activity = np.array(allele2_pred_activity)
 
     if not forward_only:
-        revcomp_allele1_pred_counts = np.array(revcomp_allele1_pred_counts)
-        revcomp_allele2_pred_counts = np.array(revcomp_allele2_pred_counts)
-        average_allele1_pred_counts = np.average([allele1_pred_counts,revcomp_allele1_pred_counts],axis=0)
-        average_allele2_pred_counts = np.average([allele2_pred_counts,revcomp_allele2_pred_counts],axis=0)
-        return variant_ids, average_allele1_pred_counts, average_allele2_pred_counts, \
+        revcomp_allele1_pred_activity = np.array(revcomp_allele1_pred_activity)
+        revcomp_allele2_pred_activity = np.array(revcomp_allele2_pred_activity)
+        average_allele1_pred_activity = np.average([allele1_pred_activity,revcomp_allele1_pred_activity],axis=0)
+        average_allele2_pred_activity = np.average([allele2_pred_activity,revcomp_allele2_pred_activity],axis=0)
+        return variant_ids, average_allele1_pred_activity, average_allele2_pred_activity, \
             
     else:
-        return variant_ids, allele1_pred_counts, allele2_pred_counts
+        return variant_ids, allele1_pred_activity, allele2_pred_activity
 
 def get_pvals(obs, bg, tail):
     sorted_bg = np.sort(bg)
@@ -167,3 +182,96 @@ def create_shuffle_table(variants_table,random_seed=None,total_shuf=None, num_sh
             ## empty dataframe
             shuf_variants_table = pd.DataFrame()
     return shuf_variants_table
+
+
+def get_shap(model,input_seq,num_shuffles,seed):
+    predictions = model.predict((input_seq))
+    counts_model_input = model.input
+    counts_input = input_seq
+
+    model_counts_explainer = shap.explainers.deep.TFDeepExplainer(
+        (counts_model_input, model.outputs[0]),
+        shuffle_several_times(num_shuffles,seed),
+        combine_mult_and_diffref=combine_mult_and_diffref)
+
+    counts_shap_scores = model_counts_explainer.shap_values(
+        counts_input, progress_message=100)
+    return counts_shap_scores
+
+
+def get_variant_shap(model, variants_table, out_prefix, input_len, genome_fasta, batch_size, num_shuffles, seed, shuf=False, upstream=None, downstream=None):
+    """
+    Computes SHAP scores for both alleles of variants provided in a variants table.
+    
+    Returns:
+        variant_ids: Array of variant IDs.
+        allele1_shap_dict: Formatted SHAP dictionary for the reference allele.
+        allele2_shap_dict: Formatted SHAP dictionary for the alternate allele.
+    """
+    variant_ids = []
+    allele1_shap_scores_list = []
+    allele2_shap_scores_list = []
+    allele1_seqs_list = []
+    allele2_seqs_list = []
+    var_gen = VariantGenerator(variants_table=variants_table,
+                               input_len=input_len,
+                               genome_fasta=genome_fasta,
+                               batch_size=batch_size,
+                               debug_mode=False,
+                               shuf=shuf,
+                               upstream=upstream,
+                               downstream=downstream)
+
+    for i in tqdm(range(len(var_gen)), desc="Calculating Variant SHAP"):
+        batch_variant_ids, allele1_seqs, allele2_seqs = var_gen[i]
+
+        # Calculate SHAP scores for both alleles using the provided get_shap function
+        allele1_batch_shap = get_shap(model, allele1_seqs, num_shuffles, seed)
+        allele2_batch_shap = get_shap(model, allele2_seqs, num_shuffles, seed)
+
+        # Store variant IDs
+        variant_ids.extend(batch_variant_ids)
+        
+        # Squeeze dimensions and append to lists
+        allele1_shap_scores_list.append(np.squeeze(allele1_batch_shap))
+        allele2_shap_scores_list.append(np.squeeze(allele2_batch_shap))
+        
+        # Keep track of the one-hot sequences for the MoDISco dictionary format
+        allele1_seqs_list.append(allele1_seqs)
+        allele2_seqs_list.append(allele2_seqs)
+
+    # Aggregate lists into flat numpy arrays
+
+    
+    variant_ids = np.array(variant_ids)
+    allele1_scores = np.concatenate(allele1_shap_scores_list, axis=0)
+    allele2_scores = np.concatenate(allele2_shap_scores_list, axis=0)
+    allele1_seqs = np.concatenate(allele1_seqs_list, axis=0)
+    allele2_seqs = np.concatenate(allele2_seqs_list, axis=0)
+    
+
+    assert(allele1_seqs.shape==allele1_scores.shape)
+    assert(allele2_seqs.shape==allele2_scores.shape)
+    assert(allele1_seqs.shape==allele2_seqs.shape)
+    assert(allele1_scores.shape==allele2_scores.shape)
+    assert(allele1_seqs.shape[2]==4)
+    assert(len(allele1_seqs==len(variant_ids)))
+    
+    shap_dict = {
+        'raw': {'seq': np.concatenate((np.transpose(allele1_seqs, (0, 2, 1)).astype(np.int8),
+                                        np.transpose(allele2_seqs, (0, 2, 1)).astype(np.int8)))},
+        'shap': {'seq': np.concatenate((np.transpose(allele1_scores, (0, 2, 1)).astype(np.float16),
+                                        np.transpose(allele2_scores, (0, 2, 1)).astype(np.float16)))},
+        'projected_shap': {'seq': np.concatenate((np.transpose(allele1_seqs * allele1_scores, (0, 2, 1)).astype(np.float16),
+                                                    np.transpose(allele2_seqs * allele2_scores, (0, 2, 1)).astype(np.float16)))},
+        'variant_ids': np.concatenate((np.array(variant_ids), np.array(variant_ids))),
+        'alleles': np.concatenate((np.array([0] * len(variant_ids)),
+                                    np.array([1] * len(variant_ids))))}
+
+    dd.io.save(''.join([out_prefix, ".variant_shap.h5"]),
+                shap_dict,
+                compression='blosc')
+
+    print("DONE")
+
+    return variant_ids, shap_dict

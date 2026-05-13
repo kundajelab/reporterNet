@@ -50,6 +50,7 @@ class VariantGenerator(Sequence):
             allele1_seq = flank[:self.flank_size] + allele1 + flank[self.flank_size+len(allele1):]
             allele2_seq = flank[:self.flank_size] + allele2 + flank[self.flank_size+len(allele2):]
 
+
         ### handle INDELS (allele1 must be the reference allele)
         else:
             ### hg19 has lower case
@@ -83,7 +84,6 @@ class VariantGenerator(Sequence):
         if self.downstream is not None:
             allele1_seq = allele1_seq + self.downstream
             allele2_seq = allele2_seq + self.downstream
-
         return allele1_seq, allele2_seq
 
     def __getitem__(self, idx):
