@@ -4,3 +4,16 @@ This repository contains the complete codebase for the ReporterNet manuscript, i
 ReporterNet preprint: 
 
 In this project, we trained a convolutional neural network to predict regulatory activity from multiple reporter assays and did systematic comparative analysis across them. 
+
+
+# Installation
+
+
+# ReporterNet training 
+
+
+# ReporterNet evaluation 
+
+# ReporterNet interpretation
+
+
