@@ -9,11 +9,61 @@ Systematic comparison of these assays is challenging due to distinct input libra
 Thus, the causal sequence syntax driving similarities and differences among these assays is not yet well understood. 
 In this project, we trained ReporterNet, a convolutional neural network, on four varieties of reporter assays in the K562 cell line and systematically compared the resulting models in terms of genome-wide motif abundance and activity, predicted cCRE activities, and GWAS variant prioritization. Using ReporterNet, we uncovered consistent, assay-specific differences in TF motif landscapes, suggesting that the experimental design fundamentally impacts the reporter assay readouts. 
 
-# Installation
+## Installation
 
+ReporterNet requires specific dependencies for genomic data processing (e.g., MACS3, wiggletools) and a strictly versioned deep learning stack for model training and interpretation (TensorFlow 2.8, Python 3.8, TF-MoDISco). 
+
+To prevent dependency conflicts, we provide two separate Conda environments. We recommend using `conda` for installation.
+
+### 1. Clone the Repository
+Begin by cloning the repository to your local machine:
+
+```bash
+git clone [https://github.com/ziwei-75/reporterNet.git](https://github.com/ziwei-75/reporterNet.git)
+cd reporterNet
+```
+
+### 2. Choose Your Environment
+
+#### Option A: Training & Interpretation Environment
+Use this environment if you want to **train models, run predictions, or execute the interpretability pipeline** (SHAP, DeepLIFT, TF-MoDISco). This environment uses Python 3.8.
+
+Navigate to the `envs` directory and create the environment:
+
+```bash
+cd envs
+conda env create -f environment_training.yml
+conda activate reporterNet
+cd ..
+```
+
+#### Option B: Data Processing Environment
+Use this environment if your goal is solely to **process raw STARR-seq data**. This environment uses Python 3.10.
+
+Navigate to the `envs` directory and create the environment:
+
+```bash
+cd envs
+conda env create -f environment_processing.yml
+conda activate reporterNet_processing
+cd ..
+```
+
+### 3. Verify Installation
+Installing the package registers several command-line tools. If you are in the `reporterNet` (training) environment, you can verify the installation by testing the help commands for the entry points:
+
+```bash
+# Verify the training pipeline
+reporterNet-train --help
+
+# Verify the evaluation pipeline
+reporterNet-eval --help
+
+# Verify the interpretation pipeline
+reporterNet-interpret --help
+```
 
 # ReporterNet training 
-
 
 # ReporterNet evaluation 
 
