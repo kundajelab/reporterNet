@@ -63,9 +63,9 @@ reporterNet-eval --help
 reporterNet-interpret --help
 ```
 
-## ReporterNet training
+## ReporterNet training (MPRA)
 
-To train a new ReporterNet model, you can run the following command. Make sure to adjust the paths to point to your specific dataset and split files.
+To train a new ReporterNet model on MPRA data, you can run the following command. Make sure to adjust the paths to point to your specific dataset and split files.
 
 ```bash
 reporterNet-train \
@@ -87,7 +87,31 @@ reporterNet-train \
     --output_prefix "./models/mpra_fold0_model"
 ```
 
-## ReporterNet evaluation 
+## ReporterNet training (STARR-seq)
+To train a ReporterNet model on STARR-seq data, you will need to provide the relevant .narrowPeak, .bed, and BigWig (.bw) files, along with the reference genome.
+
+```bash
+reporterNet-train \
+   --assay_type 'starr' \
+   --fold "./data/splits/fold_0.json" \
+   --input_seq_len 500 \
+   --rna_peak "./data/wgs_starr/rna/peaks_filtered.narrowPeak" \
+   --rna_nonpeak "./data/wgs_starr/rna/negatives_with_summit.bed" \
+   --dna_bigwig "./data/wgs_starr/dna/example_dna.bw" \
+   --rna_bigwig "./data/wgs_starr/rna/example_rna.bw" \
+   --bw_output_size 100 \
+   --dilation_rates "2,4,8,16,32,32,32,32" \
+   --dropout_rate 0.1 \
+   --learning_rate 5e-4 \
+   --max_jitter 50 \
+   --rna_nonpeak_ratio 0.5 \
+   --batch_size 256 \
+   --genome "./data/hg38/hg38.fasta" \
+   --dna_factor 0.5 \
+   --output_prefix "./models/starr_fold0_model"
+```
+
+## ReporterNet evaluation (MPRA)
 Once the model is trained, you can evaluate its performance on the same fold using the reporterNet-eval command:
 
 ```bash
@@ -103,6 +127,26 @@ reporterNet-eval \
     --reverse_complement True
 ```
 
+## ReporterNet evaluation (STARR-seq)
+Evaluate your trained STARR-seq model using the reporterNet-eval command with the same input files and reference genome:
+
+```bash
+reporterNet-eval \
+    --assay_type 'starr' \
+    --model_path "./models/starr_fold0_model.h5" \
+    --fold "./data/splits/fold_0.json" \
+    --input_seq_len 500 \
+    --rna_peak "./data/wgs_starr/rna/peaks_filtered.narrowPeak" \
+    --rna_nonpeak "./data/wgs_starr/rna/negatives_with_summit.bed" \
+    --dna_bigwig "./data/wgs_starr/dna/example_dna.bw" \
+    --rna_bigwig "./data/wgs_starr/rna/example_rna.bw" \
+    --bw_output_size 100 \
+    --genome "./data/hg38/hg38.fasta" \
+    --output_prefix "./models/starr_eval_fold0" \
+    --reverse_complement True \
+    --dna_factor 0.5
+```
+ 
 # ReporterNet interpretation
 
 
