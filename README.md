@@ -148,7 +148,21 @@ reporterNet-eval \
 ```
  
 # ReporterNet interpretation
+After training, you can run the interpretation pipeline to extract predictive features (such as transcription factor binding motifs) from specific genomic regions using your trained model.
 
+Make sure to provide the reference genome and the .tsv or .bed file containing the regions you want to interpret.
+
+```bash
+reporterNet-interpret \
+    --reference_genome "./data/hg38/hg38.fasta" \
+    --input_seq_len 500 \
+    --model "./models/starr_fold0_model.h5" \
+    --bed_file "./data/atac/interpretation_regions.tsv" \
+    --output_prefix "./models/interpretation/fold0_split0"
+```
+
+# Process STARR-seq data
+To process STARR-seq data and perform peak calling, refer to the example script located at scripts/wgs_starr/process_data/process_data.sh
 
 # How to Cite
 If you are using ReporterNet in your work, please cite as follows:
