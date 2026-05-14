@@ -3,7 +3,7 @@ This repository contains the complete codebase for the ReporterNet manuscript, i
 
 ReporterNet preprint: 
 
-In this project, we trained a convolutional neural network to predict regulatory activity from multiple reporter assays and did systematic comparative analysis across them. 
+In this project, we trained ReporterNet, a convolutional neural network, on four varieties of reporter assays in the K562 cell line and systematically compared the resulting models in terms of genome-wide motif abundance and activity, predicted cCRE activities, and GWAS variant prioritization. Using ReporterNet, we uncovered consistent, assay-specific differences in TF motif landscapes, suggesting that the experimental design fundamentally impacts the reporter assay readouts. 
 
 
 # Installation
