@@ -63,9 +63,45 @@ reporterNet-eval --help
 reporterNet-interpret --help
 ```
 
-# ReporterNet training 
+## ReporterNet training
 
-# ReporterNet evaluation 
+To train a new ReporterNet model, you can run the following command. Make sure to adjust the paths to point to your specific dataset and split files.
+
+```bash
+reporterNet-train \
+    --assay_type 'mpra' \
+    --mpra_table "./data/example_dataset/data_with_chromo.tsv" \
+    --fold "./data/splits/fold_0.json" \
+    --input_seq_len 230 \
+    --num_filters 512 \
+    --num_dilation_layers 8 \
+    --batch_size 256 \
+    --dilation_rates "2,4,8,16,32,32,32,32" \
+    --dropout_rate 0.2 \
+    --learning_rate 5e-4 \
+    --activity_column 'mean_value' \
+    --sequence_column 'seq' \
+    --patience 8 \
+    --max_epochs 80 \
+    --conv1_kernel_size 7 \
+    --output_prefix "./models/mpra_fold0_model"
+```
+
+## ReporterNet evaluation 
+Once the model is trained, you can evaluate its performance on the same fold using the reporterNet-eval command:
+
+```bash
+reporterNet-eval \
+    --assay_type 'mpra' \
+    --mpra_table "./data/example_dataset/data_with_chromo.tsv" \
+    --model_path "./models/mpra_fold0_model.h5" \
+    --fold "./data/splits/fold_0.json" \
+    --input_seq_len 230 \
+    --activity_column 'mean_value' \
+    --sequence_column 'seq' \
+    --output_prefix "./models/eval_fold0" \
+    --reverse_complement True
+```
 
 # ReporterNet interpretation
 
