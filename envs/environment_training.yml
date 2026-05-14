@@ -1,4 +1,4 @@
-name: reporterNet_new
+name: reporterNet
 channels:
   - conda-forge
   - defaults
