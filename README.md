@@ -19,7 +19,7 @@ To prevent dependency conflicts, we provide two separate Conda environments. We 
 Begin by cloning the repository to your local machine:
 
 ```bash
-git clone [https://github.com/ziwei-75/reporterNet.git](https://github.com/ziwei-75/reporterNet.git)
+git clone https://github.com/ziwei-75/reporterNet.git
 cd reporterNet
 ```
 
