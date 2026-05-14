@@ -161,6 +161,9 @@ reporterNet-interpret \
     --output_prefix "./models/interpretation/fold0_split0"
 ```
 
+# Motif Discovery
+Motif pattern discovery was performed using TF-MoDISco (https://github.com/kundajelab/tfmodisco), and motif calling was performed with FiNeMo (https://github.com/kundajelab/Fi-NeMo). For examples of how to run these tools within our pipeline, please refer to scripts/wgs_starr/train/merge_atac_dnase_shap.sh and scripts/wgs_starr/train/call_motif.sh.
+
 # Process STARR-seq data
 To process STARR-seq data and perform peak calling, refer to the example script located at scripts/wgs_starr/process_data/process_data.sh
 
