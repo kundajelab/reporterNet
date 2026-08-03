@@ -168,4 +168,4 @@ Motif pattern discovery was performed using TF-MoDISco (https://github.com/kunda
 To process STARR-seq data and perform peak calling, refer to the example script located at scripts/wgs_starr/process_data/process_data.sh
 
 # How to Cite
-If you are using ReporterNet in your work, please cite as follows:
+A preprint for ReporterNet will be available soon. In the meantime, if you use ReporterNet in your work, please link to this repository. Check back shortly for the formal citation!
